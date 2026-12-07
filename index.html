@@ -440,6 +440,7 @@
         result: "entry.1431082762" 
     };
     const AXES = ['SU', 'AC', 'LF', 'PM'];
+    const QUESTIONS_PER_AXIS = 3;
     const REQUEST_TIMEOUT_MS = 15000;
     let appData;
     let resultsByCode;
@@ -480,8 +481,11 @@
             entryIds.add(field.entry_id);
         }
 
+        if (data.quiz.length !== AXES.length * QUESTIONS_PER_AXIS) {
+            throw new Error('Invalid quiz length');
+        }
         const numbers = new Set();
-        const coveredAxes = new Set();
+        const axisCounts = new Map(AXES.map(axis => [axis, 0]));
         for (const question of data.quiz) {
             if (!isRecord(question) || !Object.hasOwn(ENTRY_IDS, `q${question.no}`) ||
                 numbers.has(String(question.no)) ||
@@ -492,10 +496,12 @@
                 (pair[0] === question.type && pair[1] === question.opposite) ||
                 (pair[1] === question.type && pair[0] === question.opposite));
             if (!axis) throw new Error('Invalid scoring axis');
-            coveredAxes.add(axis);
+            axisCounts.set(axis, axisCounts.get(axis) + 1);
             numbers.add(String(question.no));
         }
-        if (coveredAxes.size !== AXES.length) throw new Error('Missing scoring axis');
+        if ([...axisCounts.values()].some(count => count !== QUESTIONS_PER_AXIS)) {
+            throw new Error('Invalid question count per axis');
+        }
 
         const results = new Map();
         for (const [code, result] of Object.entries(data.results)) {

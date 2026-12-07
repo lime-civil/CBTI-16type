@@ -14,7 +14,9 @@ function fixture() {
     return {
         configs: { normal: [{ entry_id: 'entry.123', label: '属性', type: 'select', options: ['選択'], required: true }] },
         sns: { normal: {} },
-        quiz: axes.map(([type, opposite], index) => ({ no: index + 1, question: '設問', type, opposite })),
+        quiz: axes.flatMap(([type, opposite], axisIndex) => Array.from({ length: 3 }, (_, questionIndex) => ({
+            no: axisIndex * 3 + questionIndex + 1, question: '設問', type, opposite
+        }))),
         results: Object.fromEntries(codes.map(code => [
             [...code].reverse().join(''), { type_name: code, description: '説明' }
         ]))
@@ -67,7 +69,7 @@ function harness(data = fixture()) {
     });
     const run = code => vm.runInContext(code, context);
     for (const [, script] of scripts) run(script);
-    const ids = run('Object.values(ENTRY_IDS).slice(0, 4)');
+    const ids = run('Array.from({ length: 12 }, (_, index) => ENTRY_IDS[`q${index + 1}`])');
     return {
         context, run, element, requests, alerts, ids, answers, timers,
         fill(values) { ids.forEach((id, index) => answers.set(id, String(values[index]))); }
@@ -109,9 +111,14 @@ test('GAS timeout aborts the request and an in-flight load is not duplicated', a
 
 for (const [name, corrupt] of [
     ['empty quiz', data => { data.quiz = []; }],
-    ['missing axis', data => { data.quiz.pop(); }],
+    ['missing question 12', data => { data.quiz.pop(); }],
+    ['wrong axis balance', data => { Object.assign(data.quiz[0], { type: 'A', opposite: 'C' }); }],
+    ['missing axis', data => {
+        for (const question of data.quiz.slice(9)) Object.assign(question, { type: 'S', opposite: 'U' });
+    }],
     ['duplicate question ID', data => { data.quiz[1].no = '1'; }],
     ['out-of-range question ID', data => { data.quiz[0].no = 13; }],
+    ['blank opposite', data => { data.quiz[0].opposite = ''; }],
     ['mismatched scoring pair', data => { data.quiz[0].opposite = 'C'; }],
     ['missing result', data => { delete data.results.PLAS; }],
     ['ambiguous result', data => { data.results.SALP = data.results.PLAS; }],
@@ -134,7 +141,7 @@ test('all 16 codes use the existing positive/negative scoring and result lookup'
         for (const [positive, negative] of [[4, 1], [3, 2]]) {
             const app = harness();
             await app.run('loadData()');
-            app.fill(axes.map((axis, index) => code[index] === axis[0] ? positive : negative));
+            app.fill(app.context.data.quiz.map(({ type }) => code.includes(type) ? positive : negative));
             app.run('submitQuiz()');
             assert.equal(app.element('result-code').textContent, `${code} タイプ`);
             assert.equal(app.element('result-type-name-display').textContent, code);
@@ -143,13 +150,9 @@ test('all 16 codes use the existing positive/negative scoring and result lookup'
 });
 
 test('weights and ties are preserved', async () => {
-    const data = fixture();
-    data.quiz.push(...data.quiz.map((question, index) => ({ ...question, no: index + 5 })));
-    const app = harness(data);
+    const app = harness();
     await app.run('loadData()');
-    app.fill([4, 4, 3, 2]);
-    const extraIds = app.run('Object.values(ENTRY_IDS).slice(4, 8)');
-    [1, 2, 1, 3].forEach((value, index) => app.answers.set(extraIds[index], String(value)));
+    app.fill([4, 2, 2, 4, 2, 2, 3, 1, 2, 2, 3, 3]);
     app.run('submitQuiz()');
     assert.equal(app.element('result-code').textContent, 'SAFP タイプ');
 });
@@ -162,8 +165,8 @@ test('required survey and unanswered quiz remain blocked', async () => {
     app.element('entry.123').value = '選択';
     app.run('goToStep2()');
     assert.equal(app.element('step2-area').style.display, 'block');
-    app.fill([4, 4, 4]);
-    app.answers.delete(app.ids[3]);
+    app.fill(Array(12).fill(4));
+    app.answers.delete(app.ids[11]);
     app.run('submitQuiz()');
     assert.equal(app.alerts.length, 2);
     assert.equal(app.requests.length, 1);
@@ -183,7 +186,7 @@ test('external text is escaped, unsafe URLs are omitted and the own type is high
     });
     const app = harness(data);
     await app.run('loadData()');
-    app.fill([4, 4, 4, 4]);
+    app.fill(Array(12).fill(4));
     app.run('submitQuiz(); openZukan()');
     for (const id of ['step1-dynamic-container', 'questions-container', 'result-description',
         'result-job-text', 'result-trivia-text', 'zukan-axis-tbody', 'zukan-type-list']) {
@@ -207,7 +210,7 @@ for (const outcome of ['opaque', 'offline', 'timeout']) {
         });
         await app.run('loadData()');
         app.element('entry.123').value = '選択';
-        app.fill([4, 4, 4, 4]);
+        app.fill(Array(12).fill(4));
         app.run('submitQuiz(); submitQuiz()');
         assert.equal(app.element('result-area').style.display, 'block');
         assert.match(app.element('submission-status').textContent, /送信しています/);
@@ -216,7 +219,7 @@ for (const outcome of ['opaque', 'offline', 'timeout']) {
         assert.equal(method, 'POST');
         assert.equal(mode, 'no-cors');
         assert.equal(body.get('entry.123'), '選択');
-        assert.equal(body.get(app.ids[0]), '4');
+        for (const id of app.ids) assert.deepEqual(body.getAll(id), ['4']);
         assert.equal(body.get('entry.1431082762'), 'SALP');
         if (outcome === 'timeout') {
             for (const callback of app.timers.values()) callback();
