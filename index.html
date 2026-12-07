@@ -20,12 +20,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
 
     <style>
-        /* ==========================================
-           基本デザイン設定（最強クオリティ版）
-           ========================================== */
+        /* 基本色と共通レイアウト */
         :root {
             --blue-deep: #1a3a5c;
-            --blue-mid:  #2563a8; /* スプレッドシートの色で上書きされます */
+            --blue-mid:  #2563a8; /* 診断結果の表示時に、結果データの色で上書きする。 */
             --blue-light: #4a9fd4;
             --blue-pale: #dbeeff;
             --white: #ffffff;
@@ -55,9 +53,7 @@
 
         #app-container { position: relative; z-index: 1; width: 100%; max-width: 600px; }
 
-        /* ==========================================
-           ローディング画面
-           ========================================== */
+        /* 読み込み画面 */
         #loading-screen {
             position: fixed; inset: 0; background: rgba(255, 255, 255, 0.98); display: flex; flex-direction: column;
             justify-content: center; align-items: center; z-index: 9999; color: var(--blue-mid); font-weight: 700;
@@ -68,9 +64,7 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ==========================================
-           ヘッダー・共通カード
-           ========================================== */
+        /* ヘッダーと共通カード */
         .app-header { text-align: center; margin-bottom: 24px; animation: fadeSlideDown 0.5s ease both; }
         .app-header .label-eng { display: inline-block; font-family: 'Josefin Sans', sans-serif; font-size: 0.75em; font-weight: 600; letter-spacing: 0.25em; color: var(--blue-light); text-transform: uppercase; margin-bottom: 6px; }
         .app-header h1 { font-family: 'Josefin Sans', sans-serif; font-size: clamp(1.6em, 5vw, 2.2em); font-weight: 700; color: var(--blue-deep); }
@@ -79,9 +73,7 @@
 
         .content-card { background: var(--white); border-radius: 18px; box-shadow: 0 10px 30px rgba(26,58,92,0.08); padding: 28px 24px; margin-bottom: 24px; transition: transform 0.3s ease; }
 
-        /* ==========================================
-           Step 1: アンケートエリア
-           ========================================== */
+        /* 事前アンケート */
         #step1-area { animation: fadeSlideUp 0.5s ease both; }
         .form-group { margin-bottom: 24px; }
         .form-label { display: block; font-size: 0.95em; font-weight: 700; color: var(--blue-deep); margin-bottom: 10px; }
@@ -92,15 +84,12 @@
         .dependent-field { margin-top: -10px; padding-top: 15px; border-top: 1px dashed var(--gray-line); }
         .slide-down-fade { animation: slideDownFade 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-        /* ==========================================
-           Step 2: 診断問題エリア (4段階UI完全復元)
-           ========================================== */
+        /* 診断設問 */
         #step2-area { display: none; animation: fadeSlideUp 0.5s ease both; }
         .question-card { border: 2px solid transparent; transition: all 0.3s ease; padding-bottom: 30px; }
         .question-card.error { border-color: var(--error-red); background-color: #fffaf9; }
         .question-text { font-size: 1.05em; font-weight: 700; color: var(--text-main); line-height: 1.7; margin-bottom: 24px; }
         
-        /* ラベル（全くそう思わない 等）の配置 */
         .scale-labels { display: flex; justify-content: space-between; font-size: clamp(0.7em, 3vw, 0.85em); font-weight: 700; color: var(--text-sub); margin-bottom: 12px; padding: 0 15px; }
         .scale-labels span { width: 25%; text-align: center; line-height: 1.4; letter-spacing: -0.05em; }
         .scale-row { position: relative; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; height: 60px; }
@@ -110,7 +99,6 @@
         .scale-option input[type="radio"] { position: absolute; opacity: 0; cursor: pointer; }
         .scale-bubble { border-radius: 50%; background: var(--white); border: 3px solid var(--blue-pale); transition: all 0.25s cubic-bezier(.4,0,.2,1); box-shadow: 0 3px 6px rgba(0,0,0,0.05); }
         
-        /* 丸の大きさ：大・中・中・大 */
         .scale-bubble.size-L { width: 52px; height: 52px; }
         .scale-bubble.size-M { width: 38px; height: 38px; }
         @media (max-width: 400px) {
@@ -119,45 +107,39 @@
         }
         .scale-option input[type="radio"]:checked + .scale-bubble { background: var(--blue-mid); border-color: var(--blue-mid); transform: scale(1.15); box-shadow: 0 5px 15px rgba(0,0,0,0.15); }
 
-      /* 診断の選択肢ラベルを丸の中心に絶対固定する最強の書き方（追従型） */
+        /* ラベルと選択肢の丸をそろえるため、.scale-row の余白と .scale-option の幅に合わせる。 */
         .quiz-labels {
             display: flex;
             justify-content: space-between;
-            padding: 0 15px; /* 丸の列（scale-row）の余白と完全に一致させる */
+            padding: 0 15px;
             margin-bottom: 8px;
         }
         .label-left, .label-right {
-            width: 25%; /* 丸のエリア（scale-option）と幅を完全に一致させる */
-            text-align: center; /* その枠の中で真ん中揃え */
+            width: 25%;
+            text-align: center;
             font-size: 0.8rem;
             font-weight: bold;
             color: #555;
-            white-space: nowrap; /* 一行にする */
+            white-space: nowrap;
         }
 
-        /* ==========================================
-           ボタンデザイン
-           ========================================== */
+        /* 共通ボタン */
         .btn-submit { display: block; width: 100%; padding: 20px; background: var(--blue-mid); color: var(--white); font-family: 'Noto Sans JP', sans-serif; font-size: 1.15em; font-weight: 700; letter-spacing: 0.12em; border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.12); transition: all 0.3s ease; }
         .btn-submit:hover { opacity: 0.9; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
         .btn-submit:active { transform: translateY(-1px); }
         .btn-submit:disabled { background: #b0c4d8; cursor: not-allowed; transform: none; box-shadow: none; }
         .submit-btn-wrapper { margin-top: 40px; margin-bottom: 24px; }
 
-        /* ==========================================
-           診断結果エリア
-           ========================================== */
+        /* 診断結果 */
         #result-area { display: none; border-radius: 22px; overflow: hidden; box-shadow: 0 20px 60px rgba(26,58,92,0.2); animation: fadeSlideUp 0.6s ease both; background: #ffffff; position: relative; margin-bottom: 24px; }
         .result-hero { padding: 45px 20px 35px; text-align: center; color: #ffffff; background: var(--blue-mid); transition: background 0.5s ease; }
         .result-code-badge { display: inline-block; font-family: 'Josefin Sans', sans-serif; font-size: 0.9em; font-weight: 900; letter-spacing: 0.2em; background: #ffffff; color: #333333; padding: 7px 22px; border-radius: 99px; margin-bottom: 18px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         
-        /* タイプ名の表示（画面用） */
         .result-type-name-hero { font-size: clamp(1.7em, 6.5vw, 2.4em); font-weight: 900; line-height: 1.3; margin: 0; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.15); }
         
         .result-body { padding: 35px 25px; }
         #result-description { font-size: 1.1em; line-height: 1.8; color: var(--text-main); margin-bottom: 30px; font-weight: 700; border-bottom: 2px solid #f0f4f8; padding-bottom: 30px; }
 
-        /* プロフィールカード (B案) */
         .profile-card { background: #ffffff; border: 2px solid #d8e8f5; border-radius: 18px; padding: 22px; display: flex; gap: 24px; align-items: center; margin-bottom: 30px; box-shadow: 0 6px 18px rgba(26,58,92,0.05); }
         .avatar-frame { width: 115px; height: 115px; border-radius: 14px; object-fit: cover; border: 4px solid var(--blue-pale); flex-shrink: 0; background-color: #f8fbff; }
         .profile-text { display: flex; flex-direction: column; text-align: left; gap: 10px; }
@@ -171,9 +153,8 @@
         .share-hashtags-area { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #e0e8f0; }
         .share-hashtags-text { font-size: 1.15em; font-weight: 900; color: var(--blue-mid); letter-spacing: 0.05em; }
         
-       /* もっと土木を知りたいならここ！の枠（実線） */
         .official-link-box {
-            border: 2px solid #1a531f; /* 点線(dashed)ではなく実線(solid) */
+            border: 2px solid #1a531f;
             border-radius: 12px;
             padding: 25px 15px 15px;
             margin-top: 30px;
@@ -194,28 +175,23 @@
             white-space: nowrap;
         }
 
-        /* 公式ボタンの以前のカラーを強制復活させる */
         .bg-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888) !important; color: white !important; border: none !important; }
         .bg-x { background-color: #000000 !important; color: white !important; border: none !important; }
         .bg-hp { background-color: #1a531f !important; color: white !important; border: none !important; }
 
-        /* ==========================================
-           アクション・リンク領域 (完全復元)
-           ========================================== */
+        /* 結果の共有操作と公式リンク */
         .action-buttons { margin-top: 35px; }
-        /* Xのシェアボタン全体のデザイン */
         .btn-share-x {
-             background-color: #000000 !important; /* 黒に変更 */
+             background-color: #000000 !important;
             color: white !important;
             font-weight: bold;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-bottom: 16px; /* 元の余白を維持 */
+            margin-bottom: 16px;
         }
 
-            /* Xのアイコンだけをさらに狙い撃ちしてかっこよくする */
         .btn-share-x i {
              font-size: 1.3em !important;
             -webkit-text-stroke: 0.5px white; 
@@ -227,21 +203,16 @@
         .btn-link:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
         
 
-        /* ==========================================
-           フッター (プライバシーポリシー復元)
-           ========================================== */
+        /* フッター */
         .app-footer { text-align: left; margin-top: 40px; padding: 25px; color: var(--text-sub); border-top: 1px solid #d8e8f5; background: #ffffff; border-radius: 15px; font-size: 0.8em; line-height: 1.7; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
         .app-footer h4 { font-size: 1.1em; color: var(--blue-deep); margin-bottom: 10px; font-weight: 700; }
         .app-footer p { margin-bottom: 18px; font-weight: 500; }
         .app-footer .copyright { text-align: center; font-family: 'Josefin Sans', sans-serif; font-size: 1.15em; margin-top: 25px; color: var(--text-sub); border-top: 1px solid #f0f4f8; padding-top: 20px; }
 
-        /* ==========================================
-           アニメーション
-           ========================================== */
+        /* 表示アニメーション */
         @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes slideDownFade { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
-        /* 診断結果エリア内のすべての文字を丸ゴシックにする */
         #result-area,
         #result-area *,
         .result-title, 
@@ -249,9 +220,7 @@
             font-family: 'Zen Maru Gothic', sans-serif !important;
         }
 
-        /* ==========================================
-           16タイプ図鑑（全画面オーバーレイ）
-           ========================================== */
+        /* 16タイプ図鑑（全画面表示） */
         #zukan-overlay {
             position: fixed; inset: 0; background: #e8f3ff; z-index: 9999;
             overflow-y: auto; display: none; opacity: 0; transition: opacity 0.4s ease;
@@ -271,26 +240,22 @@
         }
         .zukan-content { padding: 20px 15px 50px; max-width: 600px; margin: 0 auto; }
         
-         /* 軸説明の表デザイン */
         .axis-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
 
-        /* ▼ 修正箇所①：padding（内側の余白）を 12px → 8px 4px に減らして、文字が入るスペースを広げる */
         .axis-table th, .axis-table td { padding: 8px 4px; border-bottom: 1px solid #d8e8f5; text-align: center; }
 
         .axis-table th { background: var(--blue-mid); color: #fff; font-size: 0.85em; font-weight: bold; white-space: nowrap; }
 
-        /* ▼ 修正箇所②：絶対に改行させない「nowrap」と、単語の途中で切らない「keep-all」を追加 */
         .axis-table td { 
             font-size: 0.85em; 
             color: var(--text-main); 
             line-height: 1.5; 
-            white-space: nowrap; /* ←★絶対に改行しない */
-            word-break: keep-all; /* ←★単語の途中で切らない */
+            white-space: nowrap;
+            word-break: keep-all;
         }
 
         .axis-table .code-cell { font-weight: 900; color: var(--blue-mid); font-size: 1.1em; text-align: center; }
 
-        /* 16タイプリストのデザイン */
         .zukan-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 15px; }
         .zukan-card {
             background: #fff; border-radius: 15px; padding: 15px; display: flex; gap: 15px;
@@ -303,7 +268,6 @@
         .zukan-name { font-size: 1.1em; font-weight: 900; color: var(--text-main); margin-bottom: 4px; }
         .zukan-desc { font-size: 0.85em; color: var(--text-sub); line-height: 1.4; font-weight: 500; }
         
-        /* おすすめ職種タグ */
         .zukan-job { font-size: 0.75em; color: var(--blue-deep); background: #f0f7ff; padding: 6px 10px; border-radius: 6px; margin-top: 8px; display: inline-block; font-weight: bold; border: 1px solid #d8e8f5; white-space: nowrap;}
 
         /* 狭い画面では図鑑の内容を折り返し、PC版の配置は維持する */
@@ -400,16 +364,12 @@
                 <div id="official-links-container" style="display: flex; gap: 8px;"></div>
             </div>
 
-            <!-- ▼▼▼ ここから追加 ▼▼▼ -->
-            <!-- 全16タイプ一覧（アコーディオン） -->
             <div style="margin-top: 35px; margin-bottom: 25px; text-align: center;">
                 <button type="button" onclick="openZukan()" style="background: #e1eefaa8; color: var(--blue-mid); border: none; padding: 15px 30px; border-radius: 30px; font-weight: 900; cursor: pointer; font-family: 'Zen Maru Gothic', sans-serif; transition: all 0.2s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                     📖 土木16タイプ図鑑を開く
                 </button>
             </div>
-            <!-- ▲▲▲ ここまで追加 ▲▲▲ -->
 
-            <!-- ↓ 元々の327行目（下にずれます） ↓ -->
             <button type="button" class="btn-submit" style="margin-top: 28px; background: #5a7a96 !important;" onclick="location.reload()">🔄 もう一度診断する</button>
         </div>
     </div>
@@ -425,12 +385,12 @@
 
 
 <script>
-  //この下にスプレッドシートからのデプロイURLをコピー
+  // GAS ウェブアプリの公開 URL。既存デプロイを更新する場合は同じ URL を使う。
   const API_URL = "https://script.google.com/macros/s/AKfycbz6kGLjEKFUsgLQCkXQXwyR0B8PlfK87e3kJWDluyLskAYYVW1crApK4MkNr7TD42T_/exec"; 
 </script>
 <script>
-    // 状態管理
     const CURRENT_MODE = (new URLSearchParams(window.location.search).get('mode')) || 'normal';
+    // Google フォームの送信先と項目 ID。フォームの設問変更時は対応する ID を確認する。
     const FORM_POST_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdWAEc-QiDXLWQG1_a7qCj_qCkEIfgS1xDZ9JdUHREylKue8w/formResponse";
     const ENTRY_IDS = {
         q1: "entry.789122973", q2: "entry.595182903", q3: "entry.1202494646",
@@ -593,7 +553,6 @@
         void loadData();
     });
 
-    // 2. アンケート動的生成
     function renderStep1() {
         const container = document.getElementById('step1-dynamic-container');
         const configs = modeData(appData.configs, []);
@@ -660,7 +619,6 @@
         window.scrollTo(0, 0);
     }
 
-   // 3. 診断問題 (4段階UI完全復元)
     function renderStep2() {
         const container = document.getElementById('questions-container');
         let html = '';
@@ -690,17 +648,14 @@
         const sns = modeData(appData.sns, {});
         let html = '';
         
-        // Instagram
         const instagram = safeURL(sns.insta_url);
         if (instagram) {
             html += `<a href="${escapeHTML(instagram)}" target="_blank" rel="noopener noreferrer" class="btn-link bg-ig"><i class="fa-brands fa-instagram"></i>&nbsp;Instagram</a>`;
         }
-        // X (スマホで1行に収まるよう「公式X」を「X」に短縮しています)
         const x = safeURL(sns.x_url);
         if (x) {
             html += `<a href="${escapeHTML(x)}" target="_blank" rel="noopener noreferrer" class="btn-link bg-x"><i class="fa-brands fa-x-twitter"></i></a>`;
         }
-        // 公式HP (こちらも文字が溢れないよう「公式HP」にしています)
         const homepage = safeURL(sns.hp_url);
         if (homepage) {
             html += `<a href="${escapeHTML(homepage)}" target="_blank" rel="noopener noreferrer" class="btn-link bg-hp"><i class="fa-solid fa-house"></i>&nbsp;公式HP</a>`;
@@ -709,7 +664,7 @@
         container.innerHTML = html;
     }
 
-    // 4. 計算と結果表示
+    // 各軸の片側に加点し、同点の場合は S・A・L・P を採用する。
     function submitQuiz() {
         if (!appData || submitted) return;
         let scores = { S:0, U:0, A:0, C:0, L:0, F:0, P:0, M:0 };
@@ -739,6 +694,7 @@
         void sendToForm(ans, typeCode);
     }
 
+    // no-cors で送信するため、Google フォーム側の受付結果は取得できない。
     async function sendToForm(ans, type) {
         const status = document.getElementById('submission-status');
         status.textContent = '回答を送信しています…';
@@ -768,20 +724,17 @@
     function showResult(res, type) {
         document.getElementById("step2-area").style.display = "none";
         
-        // 色の同期
         const mainCol = CSS.supports("color", res.color_code) ? res.color_code : "#2563a8";
         document.documentElement.style.setProperty('--blue-mid', mainCol);
         document.getElementById("result-hero-box").style.backgroundColor = mainCol;
         document.getElementById("job-box-colored").style.borderLeftColor = mainCol;
 
-        // タイプ名・説明の表示
         document.getElementById("result-code").textContent = type + " タイプ";
         document.getElementById("result-type-name-display").textContent = res.type_name;
         document.getElementById("result-description").innerHTML = formattedText(res.description);
         document.getElementById("result-job-text").innerHTML = formattedText(res.job);
         document.getElementById("result-trivia-text").innerHTML = formattedText(res.trivia);
 
-        // アバター処理
         const image = avatarURL(res);
         const avatarImg = document.getElementById("avatar-img");
         window.avatarLoadPromise = null;
@@ -800,7 +753,6 @@
         const sns = modeData(appData.sns, {});
         if(sns.insta_hashtags) { 
             document.getElementById('share-hashtags-area').style.display='block'; 
-            // カンマを半角スペースに置き換えて表示する
             document.getElementById('insta-hashtags-text').textContent = plainText(sns.insta_hashtags).replace(/,/g, '  ');
         }
         
@@ -810,7 +762,7 @@
         window.currentResult = res; window.currentTypeCode = type;
     }
 
-    // 5. Canvas API 描画 (文字高さ自動計算版)
+    // 共有用画像のために Canvas 上で本文を折り返す。
     function calcTextHeight(ctx, text, maxWidth, lineHeight) {
         const lines = text.replace(/<br>/g, '\n').split('\n');
         let count = 0;
@@ -847,20 +799,19 @@
         return new Promise(resolve => {
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
-            canvas.width = 1080; canvas.height = 2500; // 描画用の高さを多めに確保
+            canvas.width = 1080; canvas.height = 2500;
             const mainCol = CSS.supports("color", res.color_code) ? res.color_code : "#2563a8";
 
             ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,1080,2500);
-            ctx.fillStyle = mainCol; ctx.fillRect(0,0,1080,550); // インスタのUIを避けるためヘッダーを550まで長くする
+            // Instagram の画面表示との重なりを避けるため、ヘッダーに余白を確保する。
+            ctx.fillStyle = mainCol; ctx.fillRect(0,0,1080,550);
 
-            // バッジ（位置を下にずらす）
             ctx.font = "bold 45px 'Zen Maru Gothic', 'Noto Sans JP', sans-serif";
             const bText = type + " タイプ";
             const bW = ctx.measureText(bText).width;
             ctx.fillStyle = "#ffffff"; roundRect(ctx, 540-bW/2-40, 120, bW+80, 80, 40); ctx.fill();
             ctx.fillStyle = "#333333"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(bText, 540, 165);
 
-            // メインタイプ名
             ctx.fillStyle = "#ffffff"; ctx.font = "bold 90px 'Zen Maru Gothic', 'Noto Sans JP', sans-serif";
             ctx.fillText(res.type_name, 540, 330, 980);
 
@@ -882,7 +833,6 @@
                 ctx.fillStyle = "#222222"; ctx.font = "bold 46px 'Zen Maru Gothic', 'Noto Sans JP', sans-serif"; curY = fillTextWrap(ctx, plainText(res.description), 80, curY, 920, 68) + 60;
             }
 
-            // ボックス（左右の余白を少し増やして見切れを完全に防ぐ）
             ctx.font = "bold 38px 'Zen Maru Gothic', 'Noto Sans JP', sans-serif";
             const jobH = calcTextHeight(ctx, plainText(res.job), 860, 58);
             const trivH = calcTextHeight(ctx, plainText(res.trivia), 860, 58);
@@ -901,7 +851,7 @@
             const sns = modeData(appData.sns, {});
             ctx.fillStyle=mainCol; ctx.font="bold 48px 'Zen Maru Gothic', 'Noto Sans JP', sans-serif"; ctx.textAlign="center"; ctx.fillText(sns.insta_hashtags || "", 540, curY);
 
-            // 最終トリミング (インスタのストーリーにピッタリハマる 1080x1920 に固定)
+            // 画像は幅1080px・高さ1920px以上とし、内容に応じて高さを延ばす。
             const final = document.createElement('canvas'); final.width=1080; final.height=Math.max(1920, curY+150);
             const fctx = final.getContext('2d'); fctx.fillStyle="#ffffff"; fctx.fillRect(0,0,1080,final.height);
             fctx.drawImage(canvas, 0, 0); 
@@ -931,25 +881,22 @@
         const typeCode = window.currentTypeCode;
         const sns = modeData(appData.sns, {});
         
-        // [TYPE]をアルファベットに、[TITLE]をタイプ名に置き換える
         let rawText = plainText(sns.x_text) || "私の土木タイプは 【[TYPE]】 [TITLE] でした！";
         rawText = rawText.replace(/\[TYPE\]/g, typeCode).replace(/\[TITLE\]/g, () => res.type_name);
         
-        // Xのシステムが勝手に「#」をつけるため、スプレッドシート側の「#」と「空白」を消去してカンマ区切りにする
+        // X が先頭の # を付けるため、カンマ区切りのタグから # と空白を除く。
         let cleanTags = (plainText(sns.x_hashtags) || "CBTI,土木サークル").replace(/[#＃\s]/g, '');
 
         const text = encodeURIComponent(rawText + "\n" + window.location.href + "\n");
         window.open(`https://twitter.com/intent/tweet?text=${text}&hashtags=${encodeURIComponent(cleanTags)}`, '_blank');
     }
 
-    // 全16タイプ一覧の開閉と自動生成（アバター画像付き版）
-    // 図鑑を開く処理
+    // 図鑑は最初に開いたときに生成し、以後は生成済みの内容を使う。
     function openZukan() {
         const overlay = document.getElementById('zukan-overlay');
         const axisTbody = document.getElementById('zukan-axis-tbody');
         const typeList = document.getElementById('zukan-type-list');
         
-        // 1. 軸説明の生成
         if (axisTbody.children.length === 0) {
             const axisData = Array.isArray(appData.axis) ? appData.axis.filter(isRecord) : [];
             let axisHtml = '';
@@ -964,7 +911,6 @@
             axisTbody.innerHTML = axisHtml;
         }
 
-        // 2. 16タイプ一覧の生成（おすすめ職種つき）
         if (typeList.children.length === 0) {
             let listHtml = '';
             for (let key in appData.results) {
@@ -994,11 +940,9 @@
             typeList.innerHTML = listHtml;
         }
 
-        // 表示する
         overlay.classList.add('show');
     }
 
-    // 図鑑を閉じる処理
     function closeZukan() {
         document.getElementById('zukan-overlay').classList.remove('show');
     }
